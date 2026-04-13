@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Demo optimizada de PageSpeed Insights usando las mejores prácticas de la web.">
+    <title>PageSpeed Demo - Good Practices</title>
+
+    <!-- BUENA PRÁCTICA: Ya no usamos <link rel="preload"> manual porque agregamos `fetchpriority="high"` directamente en la etiqueta <img>. El navegador lo escanea de inmediato. -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    <!-- BUENA PRÁCTICA: Eliminación de recursos que bloquean el renderizado (Render-blocking).
+         Se retrasa el CSS pesando obligando a que se descargue sin detener el parseo del HTML -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+        media="print" onload="this.media='all'">
+
+    <!-- BUENA PRÁCTICA (Cero Render-Blocking): Librerías CSS extra diferidas con media=print para no asfixiar el parser -->
+    <link rel="preload" as="style"
+        href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css"
+        media="print" onload="this.media='all'">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" media="print"
+        onload="this.media='all'">
+
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+    </noscript>
+
+    <!-- BUENA PRÁCTICA: Carga asíncrona del Grid System de Bootstrap para despejar la ruta crítica. -->
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-grid.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-grid.min.css"
+        media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-grid.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="style.min.css">
+
+    <!-- BUENA PRÁCTICA: Si necesitas jQuery por dependencias, siempre cárgalo usando `defer` -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+        integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+
+    <!-- BUENA PRÁCTICA (Diferimos la ejecución): OwlCarousel se pondrá en cola para no afectar el FID (Interaction Delay) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js" defer></script>
+    <script src="app.min.js" defer></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Demostración de Buenas Prácticas</h1>
+        <p>Página rápida, responsiva y optimizada para Core Web Vitals usando Bootstrap Grid de forma inteligente.</p>
+    </header>
+
+    <!-- BUENA PRÁCTICA (El LCP Definitivo): Un Mega-Banner Carrusel de 5 fotos al principio de la página.
+         Envolvemos el LCP crudo en un Skeleton para evitar saltos. Luego intercambiamos el HTML estático por el interactivo. -->
+    <div class="container mt-4 mb-4">
+        <div id="mega-carousel-wrapper" class="skeleton-loader"
+            style="position: relative; width: 100%; aspect-ratio: 21/9; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+
+            <!-- BUENA PRÁCTICA (CSS Fallback sin clon DOM): Inyectamos una regla CSS para que, MIENTRAS la librería 
+                 termina de cargar su pesado Javascript, muestre forzosamente la primera diapositiva (LCP). 
+                 En cuanto la librería se activa (agrega la clase owl-loaded), esta regla se anula sola. -->
+            <style>
+                /* Evitar que el CSS nativo de Owl parpadee nuestro fallback a display:none asíncronamente */
+                #mega-good-owl {
+                    display: block !important;
+                }
+
+                #mega-good-owl:not(.owl-loaded) .item {
+                    display: none;
+                }
+
+                #mega-good-owl:not(.owl-loaded) .item:first-child {
+                    display: block;
+                    height: 100%;
+                }
+            </style>
+
+            <div class="owl-carousel owl-theme" id="mega-good-owl" style="width:100%; height:100%;">
+                <div class="item" style="height: 100%;">
+                    <!-- EL LCP MAGISTRAL: Mismo item del carrusel, responsivo con srcset, y armado con fetchpriority="high". -->
+                    <img src="hero-large.webp"
+                        srcset="hero-small.webp 400w, hero-medium.webp 800w, hero-large.webp 1200w"
+                        sizes="(max-width: 768px) 100vw, 100vw" alt="Gran Campaña 1 Replicada"
+                        style="object-fit: cover; width: 100%; height: 100%;" fetchpriority="high" width="1024"
+                        height="438">
+                </div>
+                <div class="item" style="height: 100%;">
+                    <!-- Slides restantes duermen bajo lazy load estricto pero siguen siendo responsivas (data-srcset) -->
+                    <img class="owl-lazy" data-src="carousel-1-large.webp"
+                        srcset="carousel-1-small.webp 400w, carousel-1-medium.webp 800w, carousel-1-large.webp 1200w"
+                        sizes="(max-width: 768px) 100vw, 100vw" alt="Oferta 2"
+                        style="object-fit: cover; width: 100%; height: 100%;" width="1024" height="438">
+                </div>
+                <div class="item" style="height: 100%;">
+                    <img class="owl-lazy" data-src="carousel-2-large.webp"
+                        srcset="carousel-2-small.webp 400w, carousel-2-medium.webp 800w, carousel-2-large.webp 1200w"
+                        sizes="(max-width: 768px) 100vw, 100vw" alt="Oferta 3"
+                        style="object-fit: cover; width: 100%; height: 100%;" width="1024" height="438">
+                </div>
+                <div class="item" style="height: 100%;">
+                    <img class="owl-lazy" data-src="carousel-3-large.webp"
+                        srcset="carousel-3-small.webp 400w, carousel-3-medium.webp 800w, carousel-3-large.webp 1200w"
+                        sizes="(max-width: 768px) 100vw, 100vw" alt="Oferta 4"
+                        style="object-fit: cover; width: 100%; height: 100%;" width="1024" height="438">
+                </div>
+                <div class="item" style="height: 100%;">
+                    <img class="owl-lazy" data-src="carousel-4-large.webp"
+                        srcset="carousel-4-small.webp 400w, carousel-4-medium.webp 800w, carousel-4-large.webp 1200w"
+                        sizes="(max-width: 768px) 100vw, 100vw" alt="Oferta 5"
+                        style="object-fit: cover; width: 100%; height: 100%;" width="1024" height="438">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="container custom-container-padding">
+        <div class="row align-items-center mt-5">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <!-- BUENA PRÁCTICA (Imágenes Responsivas con Srcset): 
+                     El navegador calculará el tamaño de pantalla del usuario y descargará automáticamente 
+                     sólo el archivo webp que necesite (pequeño, mediano o grande), ahorrando megabytes a los celulares. -->
+
+                <!-- BUENA PRÁCTICA (Lazy Load por Desplazamiento): 
+                     Al dejar de ser el "Banner Principal" (Above the Fold) y ser empujada hacia el cuerpo de la página,
+                     esta imagen recibe obligatoriamente `loading="lazy"`. Así no robará ni un solo kilobyte de internet
+                     hasta que el usuario haga scroll hacia ella. -->
+                <img class="hero-image" style="width: 100%; height: auto;"
+                    srcset="hero-small.webp 400w, hero-medium.webp 800w, hero-large.webp 1200w"
+                    sizes="(max-width: 768px) 100vw, 50vw" src="hero-medium.webp"
+                    alt="Zapatillas rojas ahora secundarias" width="1200" height="514" loading="lazy">
+            </div>
+
+            <section class="col-md-6">
+                <p>Usar únicamente <code>bootstrap-grid.min.css</code> te da toda la potencia de Flexbox y Responsive
+                    Design de Bootstrap sin comprometer la métrica "Reduce Unused CSS" de PageSpeed.</p>
+
+                <!-- BUENA PRÁCTICA: Skeleton Loader con altura estrictamente designada en CSS para evitar saltos. -->
+                <div id="dynamic-content-placeholder" class="placeholder-box skeleton-loader"></div>
+
+                <button id="efficient-button" class="btn" style="width: 100%;">Hacer Acción Eficiente</button>
+            </section>
+        </div>
+
+        <!-- BUENA PRÁCTICA (Slider asíncrono sin brincos): Obligamos a la caja a medir 533px en CSS de forma absoluta. Al inicio es un Skeleton Gris, y luego se quita revelando a la librería Owl, salvando tu CLS al 100%. -->
+        <div class="row justify-content-center mt-5 mb-5">
+            <div class="col-12 col-md-10">
+                <h2 class="text-center mb-4" style="font-size: 1.5rem;">Good Carousel (Owl + Skeleton Box + Lazy)</h2>
+
+                <div id="owl-wrapper" class="skeleton-loader"
+                    style="min-height: 533px; border-radius:8px; overflow:hidden;">
+                    <div class="owl-carousel owl-theme" style="display: none;" id="good-owl">
+                        <!-- BUENA PRÁCTICA (Evitar descarga de fotos ocultas): Apagamos el 'src' nativo y usamos las directivas Lazy propias de owl -->
+                        <div class="item">
+                            <img class="owl-lazy" data-src="carousel-1-large.webp"
+                                srcset="carousel-1-small.webp 400w, carousel-1-medium.webp 800w, carousel-1-large.webp 1200w"
+                                sizes="(max-width: 768px) 100vw, 50vw" alt="Carousel 1" width="800" height="342">
+                        </div>
+                        <div class="item">
+                            <img class="owl-lazy" data-src="carousel-2-large.webp"
+                                srcset="carousel-2-small.webp 400w, carousel-2-medium.webp 800w, carousel-2-large.webp 1200w"
+                                sizes="(max-width: 768px) 100vw, 50vw" alt="Carousel 2" width="800" height="342">
+                        </div>
+                        <div class="item">
+                            <img class="owl-lazy" data-src="carousel-3-large.webp"
+                                srcset="carousel-3-small.webp 400w, carousel-3-medium.webp 800w, carousel-3-large.webp 1200w"
+                                sizes="(max-width: 768px) 100vw, 50vw" alt="Carousel 3" width="800" height="342">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BUENA PRÁCTICA (Contraste): text-muted de Bootstrap suele fallar o ser muy justo. Mejoramos el contraste. -->
+                <p class="text-center mt-2 fw-semibold" style="font-size:0.85rem; color:#4a4a4a;">(Haz scroll horizontal
+                    sobre las
+                    imágenes)</p>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+
+</html>

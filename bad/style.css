@@ -1,0 +1,52 @@
+/* MALA PRÁCTICA: @import retrasa la descarga de las fuentes hasta que se analice y descargue este archivo CSS */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=auto');
+
+/* MALA PRÁCTICA: Selectores extremadamente anidados e ineficientes */
+html body div.content p {
+    font-family: 'Montserrat', sans-serif;
+    color: #333;
+    line-height: 1.6;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+.header {
+    background-color: #14723c;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    /* MALA PRÁCTICA: Animación costosa usando propiedades que causan 'Layout' o 'Paint' como 'margin' */
+    animation: slideIn 2s ease-out;
+}
+
+@keyframes slideIn {
+    0% { margin-top: -100px; }
+    100% { margin-top: 0; }
+}
+
+.hero-image {
+    width: 100%;
+    /* MALA PRÁCTICA: Falta aspect-ratio y dimensiones implican que el contenido debajo saltará al cargar la imagen */
+}
+
+button {
+    padding: 10px 20px;
+    background-color: #14723c;
+    color: white;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+/* Inyección de contenido: no hay reserva espacial */
+.injected-box {
+    background-color: yellow;
+    padding: 20px;
+    margin-top: 20px;
+    border: 2px solid orange;
+}

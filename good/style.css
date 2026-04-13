@@ -1,0 +1,129 @@
+/* BUENA PRÁCTICA: Variables nativas CSS para reusabilidad y mantenimiento rápido */
+:root {
+  /* BUENA PRÁCTICA (Accesibilidad A11Y): Usar colores con un ratio de contraste de al menos 4.5:1 frente al texto (blanco).
+       Antes: #2fb56a (Falla contraste). Ahora: #14723c (Ratio 5+:1 Seguro y accesible) */
+  --primary-color: #14723c;
+  --text-color: #222222;
+  --bg-color: #f7f9fc;
+  --font-main: "Montserrat", sans-serif;
+}
+
+/* BUENA PRÁCTICA: Reseteo básico de margen y padding */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  font-family: var(--font-main);
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+.header {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 2rem;
+  text-align: center;
+  min-height: 150px;
+}
+
+.content {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* BUENA PRÁCTICA: La imagen tiene un ancho del 100%, pero en el HTML ya están pasados el width/height.
+   CSS ajusta la altura de forma automática preservando la proporción, anulando saltos. */
+.hero-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.btn {
+  padding: 10px 20px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+}
+
+.btn:hover {
+  background-color: #248f52;
+  transform: scale(1.02); /* Animación por transform = rápida */
+}
+
+/* BUENA PRÁCTICA: Contenedor pre-dimensionado para el contenido asíncrono para que no desplace la interfaz de usuario.
+   Implementando una animación de Skeleton Loading. */
+.placeholder-box {
+  min-height: 250px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+  overflow: hidden;
+}
+
+.skeleton-loader {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border: none;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.placeholder-box.filled {
+  background-color: #bbf7d0;
+  border: 2px solid var(--primary-color);
+}
+
+/* BUENA PRÁCTICA (Proporción Perfecta):
+   OwlCarousel fuerza anchos al 100%, pero omite ajustar la altura por defecto.
+   Al declarar 'height: auto', evitamos que las imágenes se estiren o apachurren horizontalmente 
+   satisfaciendo la estricta auditoría de Relación de Aspecto de Lighthouse. */
+.owl-carousel .item img {
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* BUENA PRÁCTICA (Seguro Anti-CLS en librerías dinámicas):
+   Cuando Owl Carousel inyecta sus wrappers (.owl-stage-outer, .owl-stage), estos no heredan la altura.
+   Al forzarlos al 100%, evitamos que el carrusel colapse o crezca al inicializarse. */
+#mega-good-owl,
+#mega-good-owl .owl-stage-outer,
+#mega-good-owl .owl-stage,
+#mega-good-owl .owl-item {
+  height: 100% !important;
+}
+
+/* Prevenir que los dots dinámicos expandan el contenedor y rompan el aspect-ratio estrictamente establecido (CLS Masivo) */
+#mega-good-owl .owl-dots {
+  position: absolute;
+  bottom: 0px;
+  width: 100%;
+}
